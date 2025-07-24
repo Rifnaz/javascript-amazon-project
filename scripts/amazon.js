@@ -58,12 +58,18 @@ products.forEach((product) => {
        
 });
 
+updateCartQuantity();
+
 document.querySelector(".js-products-grid").innerHTML = productsHtml;
 
 document.querySelectorAll(".js-add-to-cart").forEach((button) =>{
   button.addEventListener('click', () => {
-      addToCart(button.dataset.productId);
-      updateCartQuantity();
+      const productId = button.dataset.productId;
+      
+      const quantitySelector = document.querySelector(`.js-quantity-selector-${productId}`);
+      const quantity = Number(quantitySelector.value);
+
+      addToCart(button.dataset.productId, quantity);
   })
 });
 

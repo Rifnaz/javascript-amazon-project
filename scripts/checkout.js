@@ -1,12 +1,15 @@
-import { cart, removeFromCart } from '../data/cart.js';
+import { cart, removeFromCart, updateToCart, updateCartQuantity } from '../data/cart.js';
 import { products } from '../data/products.js';
 import { formateCurrency } from './utils/money.js';
+import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
+import { deliveryOptions } from '../data/deliveryOptions.js';
+
 
 let cartSummaryHTML = '';
 
 cart.forEach((item) => {
 
-    const {productId, quantity} = item;
+    const {productId, quantity, deliveryOptionId} = item;
 
     let matchingProduct; 
     
@@ -14,12 +17,14 @@ cart.forEach((item) => {
         if (product.id === productId) {
             matchingProduct = product;
         }
-    });   
+    }); 
+    
+    let deliveryDays = getDeliveryOption(deliveryOptionId).deliveryDays;
 
     cartSummaryHTML += `
         <div class="cart-item-container js-cart-item-${matchingProduct.id}">
             <div class="delivery-date">
-              Delivery date: Tuesday, June 21
+              Delivery date: ${getDeliveryDate(deliveryDays)}
             </div>
 
             <div class="cart-item-details-grid">
@@ -35,12 +40,14 @@ cart.forEach((item) => {
                 </div>
                 <div class="product-quantity">
                   <span>
-                    Quantity: <span class="quantity-label">${quantity}</span>
+                    Quantity: <span class="quantity-label js-quantity-label-${matchingProduct.id}">${quantity}</span>
                   </span>
                   <span class="update-quantity-link link-primary js-update-link" data-product-id="${matchingProduct.id}">
                     Update
                   </span>
-                  <span class="delete-quantity-link link-primary js-delete-link" data-product-id="${matchingProduct.id}">
+                  <input type="number" class="quantity-input js-quantity-input-${matchingProduct.id}" value="${quantity}">
+                  <span class="save-quantity-link link-success js-save-link" data-product-id="${matchingProduct.id}">Save</span>
+                  <span class="delete-quantity-link link-danger js-delete-link" data-product-id="${matchingProduct.id}">
                     Delete
                   </span>
                 </div>
@@ -50,45 +57,7 @@ cart.forEach((item) => {
                 <div class="delivery-options-title">
                   Choose a delivery option:
                 </div>
-                <div class="delivery-option">
-                  <input type="radio" checked
-                    class="delivery-option-input"
-                    name="delivery-option-${matchingProduct.id}">
-                  <div>
-                    <div class="delivery-option-date">
-                      Tuesday, June 21
-                    </div>
-                    <div class="delivery-option-price">
-                      FREE Shipping
-                    </div>
-                  </div>
-                </div>
-                <div class="delivery-option">
-                  <input type="radio"
-                    class="delivery-option-input"
-                    name="delivery-option-${matchingProduct.id}">
-                  <div>
-                    <div class="delivery-option-date">
-                      Wednesday, June 15
-                    </div>
-                    <div class="delivery-option-price">
-                      $4.99 - Shipping
-                    </div>
-                  </div>
-                </div>
-                <div class="delivery-option">
-                  <input type="radio"
-                    class="delivery-option-input"
-                    name="delivery-option-${matchingProduct.id}">
-                  <div>
-                    <div class="delivery-option-date">
-                      Monday, June 13
-                    </div>
-                    <div class="delivery-option-price">
-                      $9.99 - Shipping
-                    </div>
-                  </div>
-                </div>
+                ${deliveryOptionsHtml(item)}
               </div>
             </div>
           </div>`;
@@ -96,13 +65,90 @@ cart.forEach((item) => {
 
 });
 
-document.querySelector('.js-order-summary').innerHTML = cartSummaryHTML;
+function deliveryOptionsHtml(cart){
+  let deliveryOptionsHTML = '';
 
-document.querySelectorAll('.js-delete-link').forEach((link) => {
-    link.addEventListener('click', (event) => {
-        const productId = link.dataset.productId;
+  deliveryOptions.forEach((option) => {
+    const {id, deliveryDays, priceCents} = option;
+    const deliveryDate = getDeliveryDate(deliveryDays);
+    const price = priceCents === 0 ? 'FREE' : formateCurrency(priceCents);
+    const isChecked = id === cart.deliveryOptionId ? 'checked' : '';
 
-        removeFromCart(productId);
-        document.querySelector(`.js-cart-item-${productId}`).remove();
-    });
+    deliveryOptionsHTML += `
+                <div class="delivery-option">
+                  <input type="radio" ${isChecked}
+                    class="delivery-option-input"
+                    name="delivery-option-${cart.productId}">
+                  <div>
+                    <div class="delivery-option-date">
+                      ${deliveryDate}
+                    </div>
+                    <div class="delivery-option-price">
+                      ${price} - Shipping
+                    </div>
+                  </div>
+                </div>`;
+  });
+
+  return deliveryOptionsHTML;
+}
+
+updateCartQuantity();
+
+document.querySelector(".js-order-summary").innerHTML = cartSummaryHTML;
+
+document.querySelectorAll(".js-delete-link").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    const productId = link.dataset.productId;
+
+    removeFromCart(productId);
+    document.querySelector(`.js-cart-item-${productId}`).remove();
+  });
 });
+
+document.querySelectorAll(".js-update-link").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    const productId = link.dataset.productId;
+    document
+      .querySelector(`.js-cart-item-${productId}`)
+      .classList.add("is-editing-quantity");
+  });
+});
+
+document.querySelectorAll(".js-save-link").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    const productId = link.dataset.productId;
+    updateQuantity(productId);
+  });
+});
+
+
+function updateQuantity(productId) {
+    const quantityInput = document.querySelector(`.js-quantity-input-${productId}`);
+
+    const quantity = Number(quantityInput.value) || 0;
+
+    updateToCart(productId, quantity);
+
+    document
+      .querySelector(`.js-cart-item-${productId}`)
+      .classList.remove("is-editing-quantity");
+
+    document.querySelector(`.js-quantity-label-${productId}`).innerText = quantity;
+  }
+
+  function getDeliveryOption(optionId) {
+    let deliveryOption;
+
+    deliveryOptions.forEach((option) => {
+        if (option.id === optionId) {
+            deliveryOption = option;
+        }
+    });
+
+    return deliveryOption;
+  }
+
+  function getDeliveryDate(days){
+    return dayjs().add(days, 'days').format('dddd, MMMM D');
+  }

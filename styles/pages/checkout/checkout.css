@@ -53,6 +53,23 @@
   margin-bottom: 12px;
 }
 
+.cart-item-container .quantity-input,
+.cart-item-container .save-quantity-link,
+.cart-item-container.is-editing-quantity .quantity-label,
+.cart-item-container.is-editing-quantity .update-quantity-link{
+  display: none;
+}
+
+.cart-item-container.is-editing-quantity .quantity-input,
+.cart-item-container.is-editing-quantity .save-quantity-link{
+  display: initial;
+}
+
+.cart-item-container .quantity-input{
+  width: 30px;
+  padding: 6px;
+}
+
 .payment-summary {
   padding-bottom: 5px;
 }
@@ -208,4 +225,18 @@
 
   margin-top: 11px;
   margin-bottom: 15px;
+}
+
+.link-primary{
+  cursor: pointer;
+}
+
+.link-success{
+  color: rgb(0, 118, 0);
+  cursor: pointer;
+}
+
+.link-danger{
+  color: rgb(177, 39, 4);
+  cursor: pointer;
 }
