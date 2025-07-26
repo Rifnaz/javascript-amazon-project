@@ -1,9 +1,8 @@
-import { cart, removeFromCart, updateToCart, updateCartQuantity } from '../data/cart.js';
+import { cart, removeFromCart, updateToCart, updateCartQuantity, updateDeliveryOption } from '../data/cart.js';
 import { products } from '../data/products.js';
 import { formateCurrency } from './utils/money.js';
-import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
 import { deliveryOptions } from '../data/deliveryOptions.js';
-
+import { getDeliveryOption, getDeliveryDate } from './utils/delivery.js';
 
 let cartSummaryHTML = '';
 
@@ -75,7 +74,7 @@ function deliveryOptionsHtml(cart){
     const isChecked = id === cart.deliveryOptionId ? 'checked' : '';
 
     deliveryOptionsHTML += `
-                <div class="delivery-option">
+                <div class="delivery-option js-delivery-option" data-product-id="${cart.productId}" data-delivery-option-id="${id}">
                   <input type="radio" ${isChecked}
                     class="delivery-option-input"
                     name="delivery-option-${cart.productId}">
@@ -122,6 +121,13 @@ document.querySelectorAll(".js-save-link").forEach((link) => {
   });
 });
 
+document.querySelectorAll(".js-delivery-option").forEach((element)=>{
+  element.addEventListener('click', ()=> {
+    const {productId, deliveryOptionId} = element.dataset;
+    console.log(element.dataset)
+    updateDeliveryOption(productId, deliveryOptionId);
+  });
+});
 
 function updateQuantity(productId) {
     const quantityInput = document.querySelector(`.js-quantity-input-${productId}`);
@@ -135,20 +141,4 @@ function updateQuantity(productId) {
       .classList.remove("is-editing-quantity");
 
     document.querySelector(`.js-quantity-label-${productId}`).innerText = quantity;
-  }
-
-  function getDeliveryOption(optionId) {
-    let deliveryOption;
-
-    deliveryOptions.forEach((option) => {
-        if (option.id === optionId) {
-            deliveryOption = option;
-        }
-    });
-
-    return deliveryOption;
-  }
-
-  function getDeliveryDate(days){
-    return dayjs().add(days, 'days').format('dddd, MMMM D');
   }
