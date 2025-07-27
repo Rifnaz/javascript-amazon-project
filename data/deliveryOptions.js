@@ -1,4 +1,5 @@
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
+import {isWeekend} from '../scripts/utils/date.js';
 
 export const deliveryOptions = [{
     id: '1',
@@ -27,5 +28,11 @@ export function getDeliveryOption(optionId) {
 }
 
 export function getDeliveryDate(days){
-    return dayjs().add(days, 'days').format('dddd, MMMM D');
+    let date = dayjs().add(days, 'days');
+
+    while(isWeekend(date)){
+       date = date.add(1, 'days');
+    }
+
+    return date.format('dddd, MMMM D');
 }

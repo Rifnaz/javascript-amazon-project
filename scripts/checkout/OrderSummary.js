@@ -98,6 +98,7 @@ export function renderOrderSummary() {
 
       removeFromCart(productId);
       document.querySelector(`.js-cart-item-${productId}`).remove();
+      renderPaymentSummary();
     });
   });
 
