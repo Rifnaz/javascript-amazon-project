@@ -1,8 +1,8 @@
 import { cart, removeFromCart, updateToCart, updateCartQuantity, updateDeliveryOption } from '../../data/cart.js';
-import { products } from '../../data/products.js';
+import { getProductById } from '../../data/products.js';
 import { formateCurrency } from '../utils/money.js';
-import { deliveryOptions } from '../../data/deliveryOptions.js';
-import { getDeliveryOption, getDeliveryDate } from '../utils/delivery.js';
+import { deliveryOptions, getDeliveryOption, getDeliveryDate } from '../../data/deliveryOptions.js';
+import { renderPaymentSummary } from './PaymentSummary.js';
 
 export function renderOrderSummary() {
 
@@ -12,13 +12,7 @@ export function renderOrderSummary() {
 
       const {productId, quantity, deliveryOptionId} = item;
 
-      let matchingProduct; 
-      
-      products.forEach((product) => {
-          if (product.id === productId) {
-              matchingProduct = product;
-          }
-      }); 
+      let matchingProduct = getProductById(productId);
       
       let deliveryDays = getDeliveryOption(deliveryOptionId).deliveryDays;
 
@@ -120,6 +114,7 @@ export function renderOrderSummary() {
     link.addEventListener("click", (event) => {
       const productId = link.dataset.productId;
       updateQuantity(productId);
+      renderPaymentSummary();
     });
   });
 
@@ -129,6 +124,7 @@ export function renderOrderSummary() {
 
       updateDeliveryOption(productId, deliveryOptionId);
       renderOrderSummary();
+      renderPaymentSummary();
     });
   });
 

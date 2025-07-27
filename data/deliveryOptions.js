@@ -1,3 +1,5 @@
+import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
+
 export const deliveryOptions = [{
     id: '1',
     deliveryDays: 7,
@@ -11,3 +13,19 @@ export const deliveryOptions = [{
     deliveryDays: 1,
     priceCents: 999
 }];
+
+export function getDeliveryOption(optionId) {
+    let deliveryOption;
+
+    deliveryOptions.forEach((option) => {
+        if (option.id === optionId) {
+            deliveryOption = option;
+        }
+    });
+
+    return deliveryOption || deliveryOptions[0];
+}
+
+export function getDeliveryDate(days){
+    return dayjs().add(days, 'days').format('dddd, MMMM D');
+}
