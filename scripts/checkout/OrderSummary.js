@@ -17,7 +17,7 @@ export function renderOrderSummary() {
       let deliveryDays = getDeliveryOption(deliveryOptionId).deliveryDays;
 
       cartSummaryHTML += `
-          <div class="cart-item-container js-cart-item-${matchingProduct.id}">
+          <div class="cart-item-container js-cart-item-container js-cart-item-${matchingProduct.id}">
               <div class="delivery-date">
                 Delivery date: ${getDeliveryDate(deliveryDays)}
               </div>
