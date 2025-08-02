@@ -43,6 +43,8 @@ products.forEach((product) => {
             </select>
           </div>
 
+          ${product.extraDetails()}
+
           <div class="product-spacer"></div>
 
           <div class="added-to-cart js-add-to-cart-message-${product.id}">

@@ -35,6 +35,26 @@ class Product {
   getPrice() {
     return formateCurrency(this.priceCents);
   }
+
+  extraDetails() {
+    return '';
+  };
+}
+
+class Clothing extends Product {
+  constructor(productDetails) {
+    super(productDetails);
+    this.type = productDetails.type;
+    this.sizeChartLink = productDetails.sizeChartLink;
+  }
+  type;
+  sizeChartLink;
+
+  extraDetails() {
+    return `
+      <a href="${this.sizeChartLink}" target="_blank">Size Chart</a>
+    `;
+  }
 }
 
 export const products = [
@@ -696,10 +716,9 @@ export const products = [
       "mens"
     ]
   }
-].map((detail) => new Product({
-  id: detail.id,
-  image: detail.image,
-  name: detail.name,
-  rating: detail.rating,
-  priceCents: detail.priceCents
-}));
+].map((detail) => {
+  if (detail.type === "clothing")
+    return new Clothing(detail);
+
+  return new Product(detail);
+});
