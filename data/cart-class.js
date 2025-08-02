@@ -1,19 +1,19 @@
 class Cart {
 
     constructor(localStorageKey) {
-        this.localStorageKey = localStorageKey;
-        this.loadFromStorage();
+        this.#localStorageKey = localStorageKey;
+        this.#loadFromStorage();
     }
 
     cartItems;
-    localStorageKey;
+    #localStorageKey;
 
-    loadFromStorage() {
-        this.cartItems = JSON.parse(localStorage.getItem(`cart-${this.localStorageKey}`)) || [];
+    #loadFromStorage() {
+        this.cartItems = JSON.parse(localStorage.getItem(`cart-${this.#localStorageKey}`)) || [];
     }
 
     saveToStorage() {
-        localStorage.setItem(`cart-${this.localStorageKey}`, JSON.stringify(this.cartItems));
+        localStorage.setItem(`cart-${this.#localStorageKey}`, JSON.stringify(this.cartItems));
 
         let cartQuantity = 0;
 
@@ -21,7 +21,7 @@ class Cart {
             cartQuantity += item.quantity;
         });
 
-        localStorage.setItem(`cartQuantity-${this.localStorageKey}`, cartQuantity);
+        localStorage.setItem(`cartQuantity-${this.#localStorageKey}`, cartQuantity);
 
         this.updateCartQuantity();
     }
@@ -47,7 +47,7 @@ class Cart {
     }
 
     updateCartQuantity() {
-        const quntity = Number(localStorage.getItem(`cartQuantity-${this.localStorageKey}`)) || 0;
+        const quntity = Number(localStorage.getItem(`cartQuantity-${this.#localStorageKey}`)) || 0;
         const cartElm = document.querySelector(".js-cart-quantity");
         const checkoutElm = document.querySelector(".js-checkout-items");
         const paymentSummaryitemsElm = document.querySelector( ".js-payment-summary-cart-items");
