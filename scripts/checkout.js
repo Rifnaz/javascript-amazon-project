@@ -1,14 +1,11 @@
 import { renderOrderSummary } from './checkout/OrderSummary.js'
 import { renderPaymentSummary } from './checkout/PaymentSummary.js';
-import { loadProdcuts } from "../data/products.js";
+import { loadProdcuts, loadProdcutsFetch } from "../data/products.js";
 import { loadCart } from '../data/cart.js';
 
 Promise.all([
-    new Promise((resolve)=>{
-        loadProdcuts(() => {
-            resolve('value');
-        });
-    }),
+    loadProdcutsFetch(),
+    
     new Promise((resolve) => {
        loadCart(() => {
         resolve();

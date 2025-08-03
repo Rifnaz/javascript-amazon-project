@@ -1,6 +1,6 @@
 import { renderOrderSummary } from "../../scripts/checkout/OrderSummary.js";
 import { cart, loadFromStorage } from "../../data/cart.js";
-import { loadProdcuts } from "../../data/products.js";
+import { loadProdcuts, loadProdcutsFetch } from "../../data/products.js";
 
 describe('test suite: renderOrderSummay', () => {
 
@@ -8,7 +8,7 @@ describe('test suite: renderOrderSummay', () => {
     const productId2 = '15b6fc6f-327a-4ec4-896f-486349e85a3d';
 
     beforeAll((done) => {
-        loadProdcuts(() => {
+        loadProdcutsFetch().then(() => {
             done();
         });
     });

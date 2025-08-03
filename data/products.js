@@ -59,6 +59,28 @@ class Clothing extends Product {
 
 export let products = [];
 
+export function loadProdcutsFetch() {
+  const promise = fetch('https://supersimplebackend.dev/products')
+  .then((response) => {
+    return response.json();
+  }).then((data) => {
+    products = data.map((detail) => {
+      if (detail.type === "clothing")
+        return new Clothing(detail);
+
+      return new Product(detail);
+    });
+
+    console.log('load products')
+  });
+
+  return promise;
+}
+
+// loadProdcutsFetch().then(() => {
+//   console.log('next')
+// });
+
 export function loadProdcuts(fun) {
   const xhr = new XMLHttpRequest();
 
