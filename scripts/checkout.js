@@ -3,19 +3,35 @@ import { renderPaymentSummary } from './checkout/PaymentSummary.js';
 import { loadProdcuts, loadProdcutsFetch } from "../data/products.js";
 import { loadCart } from '../data/cart.js';
 
-Promise.all([
-    loadProdcutsFetch(),
-    
-    new Promise((resolve) => {
-       loadCart(() => {
-        resolve();
+async function loadPage(){
+    console.log('load page')
+    await loadProdcutsFetch();
+
+    const value = new Promise((resolve) => {
+        loadCart(() => {
+        resolve('value3');
        })
-    })
-]).then((values) => {
-    console.log(values)
+    });
+
     renderOrderSummary();
     renderPaymentSummary();
-})
+}
+
+loadPage();
+
+// Promise.all([
+//     loadProdcutsFetch(),
+
+//     new Promise((resolve) => {
+//        loadCart(() => {
+//         resolve();
+//        })
+//     })
+// ]).then((values) => {
+//     console.log(values)
+//     renderOrderSummary();
+//     renderPaymentSummary();
+// })
 
 // new Promise((resolve)=>{
 //     loadProdcuts(() => {
