@@ -4,14 +4,17 @@ import { loadProdcuts, loadProdcutsFetch } from "../data/products.js";
 import { loadCart } from '../data/cart.js';
 
 async function loadPage(){
-    console.log('load page')
-    await loadProdcutsFetch();
-
-    const value = new Promise((resolve) => {
-        loadCart(() => {
-        resolve('value3');
-       })
-    });
+    try{
+        await loadProdcutsFetch();
+        const value = new Promise((resolve) => {
+            loadCart(() => {
+            resolve('value3');
+            });
+        });
+        
+    } catch(error){
+        console.log('unexpected error. ', error);
+    }
 
     renderOrderSummary();
     renderPaymentSummary();

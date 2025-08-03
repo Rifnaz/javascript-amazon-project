@@ -72,6 +72,8 @@ export function loadProdcutsFetch() {
     });
 
     console.log('load products')
+  }).catch((error) => {
+    console.log('unexpected error.');
   });
 
   return promise;
@@ -95,6 +97,10 @@ export function loadProdcuts(fun) {
     console.log('load products')
     fun();
   });
+
+  xhr.addEventListener('error', () => {
+    console.log('unexpected error.')
+  })
 
   xhr.open('GET', 'https://supersimplebackend.dev/products');
   xhr.send();
